@@ -1,0 +1,8 @@
+{{- if ne .config "work-laptop" }}
+# WinApps repo: provides the 'oem' folder that ~/.config/winapps/oem links to
+# (mounted into the Windows VM by compose.yaml for first-boot RDP setup).
+[".local/src/winapps"]
+    type = "git-repo"
+    url = "https://github.com/winapps-org/winapps.git"
+    clone.args = ["--depth", "1"]
+{{- end }}

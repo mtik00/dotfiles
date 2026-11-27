@@ -45,9 +45,15 @@ packages:
       - ripgrep
       - starship
       - unzip
+      - wl-clipboard
       - xclip
       - yq
       - zsh
     docker:
       - docker
       - docker-compose
+    winapps:
+      - dialog
+      - freerdp
+      - openbsd-netcat
+      - podman-compose

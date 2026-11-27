@@ -7,6 +7,9 @@ sudo pacman -S --needed --noconfirm {{ range .packages.arch.default -}}{{ . }} {
 {{- if .install_docker }}
 sudo pacman -S --needed --noconfirm {{ range .packages.arch.docker -}}{{ . }} {{ end }}
 {{ end }}
+{{- if ne .config "work-laptop" }}
+sudo pacman -S --needed --noconfirm {{ range .packages.arch.winapps -}}{{ . }} {{ end }}
+{{ end }}
 
 {{- else if or (eq .chezmoi.osRelease.id "debian") (contains "debian" (.chezmoi.osRelease.idLike | default "")) }}
 
