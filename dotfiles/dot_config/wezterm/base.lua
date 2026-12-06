@@ -37,14 +37,16 @@ local search_mode_keys = {
 }
 
 function module.apply_to_config(config)
-    config.default_domain = 'WSL:Ubuntu-24.04'
-    config.wsl_domains = {
-        {
-            name = 'WSL:Ubuntu-24.04',
-            distribution = 'Ubuntu-24.04',
-            default_cwd = '~',
-        },
-    }
+    if wezterm.target_triple:find('windows') then
+        config.default_domain = 'WSL:Ubuntu-24.04'
+        config.wsl_domains = {
+            {
+                name = 'WSL:Ubuntu-24.04',
+                distribution = 'Ubuntu-24.04',
+                default_cwd = '~',
+            },
+        }
+    end
     config.enable_scroll_bar = true
     config.initial_cols = 120
     config.initial_rows = 35

@@ -7,7 +7,10 @@ function module.apply_to_config(config)
     config.color_scheme = 'Tomorrow (dark) (terminal.sexy)'
 
     -- This is my chosen font, we will get into installing fonts on windows later
-    config.font = wezterm.font('FiraCode Nerd Font')
+    config.font = wezterm.font_with_fallback({
+        'FiraCode Nerd Font',
+        'MesloLGS Nerd Font', -- installed fallback with Nerd glyphs
+    })
     config.font_size = 11
     config.launch_menu = launch_menu
 
