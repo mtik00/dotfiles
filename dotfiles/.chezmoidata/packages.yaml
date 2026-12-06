@@ -44,6 +44,7 @@ packages:
       - podman
       - ripgrep
       - starship
+      - ttf-firacode-nerd
       - unzip
       - wl-clipboard
       - xclip
