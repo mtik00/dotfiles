@@ -23,15 +23,15 @@ packages:
   arch:
     default:
       - base-devel
+      - bind
       - ca-certificates
       - curl
       - difftastic
       - direnv
-      - bind
       - fzf
       - ghostty
       - git
-      - tk
+      - helm
       - htop
       - jq
       - keychain
@@ -44,6 +44,7 @@ packages:
       - podman
       - ripgrep
       - starship
+      - tk
       - ttf-firacode-nerd
       - unzip
       - wl-clipboard
