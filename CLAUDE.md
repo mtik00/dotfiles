@@ -63,3 +63,7 @@ Scripts in `dotfiles/` run sequentially by numeric prefix during `chezmoi apply`
 ### Custom Scripts
 
 `dotfiles/bin/` contains utility scripts (AWS STS, container runners, git helpers, password generators). Shared logging lives in `bin/lib/logger.sh`.
+
+## Lists of strings
+
+Always sort list of strings by lowercase() alphabetical sort.
