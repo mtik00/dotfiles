@@ -21,7 +21,7 @@ Usage:
     $(basename "$0") <args> [binary...|all]
 
     Binaries:
-        jq, glab, claude, yq, rtk, kubelogin, sops, bats, codex, regclient, skopeo, oras, gum, helm, helm-diff, kyverno
+        jq, glab, claude, yq, rtk, kubelogin, sops, bats, codex, regclient, skopeo, oras, gum, helm, helm-diff, kyverno, yamllint
 
     Arguments:
         -d|--debug      : Print debug statements
@@ -54,6 +54,7 @@ declare -A TOOL_API_URL=(
     [helm-diff]="https://api.github.com/repos/databus23/helm-diff/releases"
     # per_page is raised because kyverno cuts several rc builds per stable release.
     [kyverno]="https://api.github.com/repos/kyverno/kyverno/releases?per_page=100"
+    [yamllint]="https://api.github.com/repos/adrienverge/yamllint/releases"
 )
 declare -A TOOL_VERSION_FILTER=(
     [jq]='.tag_name'
@@ -72,6 +73,7 @@ declare -A TOOL_VERSION_FILTER=(
     [helm]='.tag_name'
     [helm-diff]='.tag_name'
     [kyverno]='.tag_name'
+    [yamllint]='.tag_name'
 )
 declare -A TOOL_DATE_FILTER=(
     [jq]='.published_at'
@@ -90,6 +92,7 @@ declare -A TOOL_DATE_FILTER=(
     [helm]='.published_at'
     [helm-diff]='.published_at'
     [kyverno]='.published_at'
+    [yamllint]='.published_at'
 )
 declare -A TOOL_RELEASE_URL=(
     [jq]="https://github.com/jqlang/jq/releases"
@@ -108,6 +111,7 @@ declare -A TOOL_RELEASE_URL=(
     [helm]="https://github.com/helm/helm/releases"
     [helm-diff]="https://github.com/databus23/helm-diff/releases"
     [kyverno]="https://github.com/kyverno/kyverno/releases"
+    [yamllint]="https://github.com/adrienverge/yamllint/releases"
 )
 # Optional per-tool jq filter applied to each release before the version/date
 # projection; defaults to '.' (keep everything). rtk publishes its rc builds as
@@ -128,6 +132,7 @@ declare -A TOOL_RELEASE_SELECT=(
     [helm]='select(.prerelease == false)'
     [helm-diff]='select(.prerelease == false)'
     [kyverno]='select(.prerelease == false)'
+    [yamllint]='select(.prerelease == false)'
 )
 
 function usage() {
@@ -744,6 +749,28 @@ function install_kyverno() {
     log.info "Installed kyverno ${version} to ${dest_binary}"
 
     rm -rf "${tmp_dir}"
+}
+
+function current_version_yamllint() {
+    if command -v yamllint >/dev/null 2>&1; then
+        printf "v%s" "$(yamllint --version | awk '{print $2}')"
+    else
+        echo "null"
+    fi
+}
+
+function install_yamllint() {
+    local version="$1"
+
+    if ! command -v uv >/dev/null 2>&1; then
+        log.error "yamllint is a Python package and needs uv on PATH"
+        return 1
+    fi
+
+    # Pure Python with no binary assets, so uv installs it into its own venv
+    # and links the entry point into ~/.local/bin.
+    uv tool install --force "yamllint==${version#v}"
+    log.info "Installed yamllint ${version} via uv tool"
 }
 
 # --- generic update engine ---------------------------------------------------
