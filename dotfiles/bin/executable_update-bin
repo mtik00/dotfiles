@@ -21,7 +21,7 @@ Usage:
     $(basename "$0") <args> [binary...|all]
 
     Binaries:
-        jq, glab, claude, yq, rtk, kubelogin, sops, bats, codex, regclient, skopeo, oras, gum, helm, helm-diff, kyverno, yamllint
+        jq, glab, claude, yq, rtk, kubelogin, sops, bats, codex, regclient, skopeo, oras, gum, helm, helm-diff, kyverno, yamllint, cosign
 
     Arguments:
         -d|--debug      : Print debug statements
@@ -55,6 +55,7 @@ declare -A TOOL_API_URL=(
     # per_page is raised because kyverno cuts several rc builds per stable release.
     [kyverno]="https://api.github.com/repos/kyverno/kyverno/releases?per_page=100"
     [yamllint]="https://api.github.com/repos/adrienverge/yamllint/releases"
+    [cosign]="https://api.github.com/repos/sigstore/cosign/releases"
 )
 declare -A TOOL_VERSION_FILTER=(
     [jq]='.tag_name'
@@ -74,6 +75,7 @@ declare -A TOOL_VERSION_FILTER=(
     [helm-diff]='.tag_name'
     [kyverno]='.tag_name'
     [yamllint]='.tag_name'
+    [cosign]='.tag_name'
 )
 declare -A TOOL_DATE_FILTER=(
     [jq]='.published_at'
@@ -93,6 +95,7 @@ declare -A TOOL_DATE_FILTER=(
     [helm-diff]='.published_at'
     [kyverno]='.published_at'
     [yamllint]='.published_at'
+    [cosign]='.published_at'
 )
 declare -A TOOL_RELEASE_URL=(
     [jq]="https://github.com/jqlang/jq/releases"
@@ -112,6 +115,7 @@ declare -A TOOL_RELEASE_URL=(
     [helm-diff]="https://github.com/databus23/helm-diff/releases"
     [kyverno]="https://github.com/kyverno/kyverno/releases"
     [yamllint]="https://github.com/adrienverge/yamllint/releases"
+    [cosign]="https://github.com/sigstore/cosign/releases"
 )
 # Optional per-tool jq filter applied to each release before the version/date
 # projection; defaults to '.' (keep everything). rtk publishes its rc builds as
@@ -133,6 +137,7 @@ declare -A TOOL_RELEASE_SELECT=(
     [helm-diff]='select(.prerelease == false)'
     [kyverno]='select(.prerelease == false)'
     [yamllint]='select(.prerelease == false)'
+    [cosign]='select(.prerelease == false)'
 )
 
 function usage() {
@@ -771,6 +776,29 @@ function install_yamllint() {
     # and links the entry point into ~/.local/bin.
     uv tool install --force "yamllint==${version#v}"
     log.info "Installed yamllint ${version} via uv tool"
+}
+
+function current_version_cosign() {
+    if command -v cosign >/dev/null 2>&1; then
+        cosign version 2>/dev/null | awk '/^GitVersion:/ {print $2}'
+    else
+        echo "null"
+    fi
+}
+
+function install_cosign() {
+    local version="$1"
+    local install_dir="$HOME/bin"
+    local dest_binary="${install_dir}/cosign"
+    local url
+    url=$(github_asset_url cosign "${version}" "cosign-linux-${ARCH}")
+
+    log.debug "${url}"
+
+    mkdir -p "$install_dir"
+    curl -s -fSL -o "${dest_binary}" "$url"
+    chmod +x "${dest_binary}"
+    log.info "Installed cosign ${version} to ${dest_binary}"
 }
 
 # --- generic update engine ---------------------------------------------------
