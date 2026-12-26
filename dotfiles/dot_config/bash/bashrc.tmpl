@@ -1,0 +1,59 @@
+# WARNING: THIS FILE IS MANAGED BY CHEZMOI
+#
+# bash equivalent of ~/.zshrc, sourced by ~/.bashrc
+
+[[ $- != *i* ]] && return
+
+# Shared environment, aliases and functions (.zshenv is bash-compatible and
+# sources ~/.env-files.d/*)
+[[ -f ~/.zshenv ]] && source ~/.zshenv
+unalias history 2>/dev/null # zsh workaround; bash's builtin already shows everything
+
+# History: must come after .zshenv, which points HISTFILE at ~/.zsh_history
+export HISTFILE=~/.bash_history
+HISTSIZE=10000
+HISTFILESIZE=10000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend histverify checkwinsize
+# Append: /etc/profile.d (e.g. wezterm.sh) may have already installed hooks here.
+# Reset HISTCONTROL too, since wezterm.sh's bash-preexec strips ignorespace.
+PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND}$'\n'}history -a; HISTCONTROL=${HISTCONTROL}"
+
+# Key bindings and completion behavior
+set -o vi
+stty -ixon # free up ctrl-s for forward search
+bind -m vi-insert '"\C-x\C-e": edit-and-execute-command'
+bind '"\e[4~": end-of-line'
+bind '"\e[1~": beginning-of-line'
+bind 'set show-all-if-ambiguous on'
+bind 'set menu-complete-display-prefix on'
+bind 'set colored-stats on'
+bind 'TAB: menu-complete'
+bind '"\e[Z": menu-complete-backward'
+
+# Unlock the password store
+pass show dummy 2>/dev/null || true
+{{- if .install_op }}
+${HOME}/bin/_oplogin
+{{- end }}
+
+export SSH_ASKPASS="${HOME}/bin/pass-ssh-askpass"
+[[ -f ~/.cargo/env ]] && source ~/.cargo/env
+export PATH="${HOME}/bin:${HOME}/.local/bin:${HOME}/.local/go/bin:${JAVA_HOME}/bin:${MAVEN_HOME}/bin:${PATH}"
+
+# Completions
+[[ -f /usr/share/bash-completion/bash_completion ]] && source /usr/share/bash-completion/bash_completion
+for cmd in chezmoi docker helm k3d kind kubectl; do
+  type -P "$cmd" >/dev/null && source <("$cmd" completion bash)
+done
+unset cmd
+type -P uv >/dev/null && eval "$(uv generate-shell-completion bash)"
+
+# Tool hooks (starship last, so it wraps the other prompt hooks)
+type -P fzf >/dev/null && eval "$(fzf --bash)"
+type -P mise >/dev/null && eval "$(mise activate bash)"
+type -P direnv >/dev/null && eval "$(direnv hook bash)"
+# Flatten the array: bash-preexec can only finish installing from element 0, and
+# mise moves it.  Otherwise it removes its own DEBUG trap at every prompt.
+PROMPT_COMMAND=("$(IFS=$'\n'; echo "${PROMPT_COMMAND[*]}")")
+type -P starship >/dev/null && eval "$(starship init bash)"

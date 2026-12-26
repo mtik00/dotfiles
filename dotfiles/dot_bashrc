@@ -1,0 +1,8 @@
+# WARNING: THIS FILE IS MANAGED BY CHEZMOI
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+[[ -f ~/.local/bin/env ]] && source ~/.local/bin/env
+
+source ~/.config/bash/bashrc
