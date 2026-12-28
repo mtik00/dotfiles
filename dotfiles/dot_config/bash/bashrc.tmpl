@@ -38,6 +38,8 @@ ${HOME}/bin/_oplogin
 {{- end }}
 
 export SSH_ASKPASS="${HOME}/bin/pass-ssh-askpass"
+# KEYCHAIN_KEYNAMES is an array, set in ~/.env-files.d/keychain
+(( ${#KEYCHAIN_KEYNAMES[@]} )) && load-keychain "${KEYCHAIN_KEYNAMES[@]}"
 [[ -f ~/.cargo/env ]] && source ~/.cargo/env
 export PATH="${HOME}/bin:${HOME}/.local/bin:${HOME}/.local/go/bin:${JAVA_HOME}/bin:${MAVEN_HOME}/bin:${PATH}"
 
