@@ -21,7 +21,7 @@ Usage:
     $(basename "$0") <args> [binary...|all]
 
     Binaries:
-        jq, glab, claude, yq, rtk, kubelogin, sops, bats, codex, regclient, skopeo, oras, gum, helm, helm-diff, kyverno, yamllint, cosign
+        jq, glab, claude, yq, rtk, kubelogin, sops, bats, codex, regclient, skopeo, oras, gum, helm, helm-diff, kyverno, yamllint, cosign, mise
 
     Arguments:
         -d|--debug      : Print debug statements
@@ -56,6 +56,7 @@ declare -A TOOL_API_URL=(
     [kyverno]="https://api.github.com/repos/kyverno/kyverno/releases?per_page=100"
     [yamllint]="https://api.github.com/repos/adrienverge/yamllint/releases"
     [cosign]="https://api.github.com/repos/sigstore/cosign/releases"
+    [mise]="https://api.github.com/repos/jdx/mise/releases"
 )
 declare -A TOOL_VERSION_FILTER=(
     [jq]='.tag_name'
@@ -76,6 +77,7 @@ declare -A TOOL_VERSION_FILTER=(
     [kyverno]='.tag_name'
     [yamllint]='.tag_name'
     [cosign]='.tag_name'
+    [mise]='.tag_name'
 )
 declare -A TOOL_DATE_FILTER=(
     [jq]='.published_at'
@@ -96,6 +98,7 @@ declare -A TOOL_DATE_FILTER=(
     [kyverno]='.published_at'
     [yamllint]='.published_at'
     [cosign]='.published_at'
+    [mise]='.published_at'
 )
 declare -A TOOL_RELEASE_URL=(
     [jq]="https://github.com/jqlang/jq/releases"
@@ -116,6 +119,7 @@ declare -A TOOL_RELEASE_URL=(
     [kyverno]="https://github.com/kyverno/kyverno/releases"
     [yamllint]="https://github.com/adrienverge/yamllint/releases"
     [cosign]="https://github.com/sigstore/cosign/releases"
+    [mise]="https://github.com/jdx/mise/releases"
 )
 # Optional per-tool jq filter applied to each release before the version/date
 # projection; defaults to '.' (keep everything). rtk publishes its rc builds as
@@ -138,6 +142,7 @@ declare -A TOOL_RELEASE_SELECT=(
     [kyverno]='select(.prerelease == false)'
     [yamllint]='select(.prerelease == false)'
     [cosign]='select(.prerelease == false)'
+    [mise]='select(.prerelease == false)'
 )
 
 function usage() {
@@ -799,6 +804,38 @@ function install_cosign() {
     curl -s -fSL -o "${dest_binary}" "$url"
     chmod +x "${dest_binary}"
     log.info "Installed cosign ${version} to ${dest_binary}"
+}
+
+function current_version_mise() {
+    if command -v mise >/dev/null 2>&1; then
+        printf "v%s" "$(mise --version 2>/dev/null | awk '{print $1}')"
+    else
+        echo "null"
+    fi
+}
+
+function install_mise() {
+    local version="$1"
+    local install_dir="$HOME/bin"
+    local dest_binary="${install_dir}/mise"
+    local mise_arch url
+
+    # Assets use x64 rather than amd64.
+    case "$ARCH" in
+        amd64) mise_arch="x64" ;;
+        arm64) mise_arch="arm64" ;;
+        *)     log.error "No mise release asset for ${ARCH}"; return 1 ;;
+    esac
+
+    url=$(github_asset_url mise "${version}" "mise-${version}-linux-${mise_arch}")
+
+    log.debug "${url}"
+
+    mkdir -p "$install_dir"
+    curl -s -fSL -o "${dest_binary}.tmp" "$url"
+    chmod +x "${dest_binary}.tmp"
+    mv "${dest_binary}.tmp" "${dest_binary}"
+    log.info "Installed mise ${version} to ${dest_binary}"
 }
 
 # --- generic update engine ---------------------------------------------------
